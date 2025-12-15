@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌈 Math Fun Quiz 🎉</title>
+  <style>
+    body {
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4, #fbc2eb, #a6c1ee);
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .container {
+      background: white;
+      padding: 25px;
+      border-radius: 20px;
+      width: 90%;
+      max-width: 450px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      text-align: center;
+      animation: pop 0.6s ease;
+    }
+    @keyframes pop {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    h1 { color: #ff5722; }
+    input, button {
+      width: 90%;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 10px;
+      border: 2px solid #ff9800;
+      font-size: 16px;
+    }
+    button {
+      background: #ff9800;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover { background: #f57c00; }
+    .question { font-size: 22px; margin: 15px 0; }
+    .stars { font-size: 22px; margin: 10px 0; }
+    .hidden { display: none; }
+    .emoji { font-size: 30px; }
+  </style>
+</head>
+<body>
+
+  <div class="container" id="startScreen">
+    <h1>🎯 Math Quiz Fun 🎯</h1>
+    <p class="emoji">😃📘✨</p>
+    <input type="text" id="name" placeholder="👦👧 Student Name" />
+    <input type="text" id="standard" placeholder="🏫 Standard / Class" />
+    <input type="text" id="school" placeholder="🏫 School Name" />
+    <button id="startBtn">Start 🚀</button>
+  </div>
+
+  <div class="container hidden" id="typeScreen">
+    <h1>🎲 Mixed Math Quiz</h1>
+    <p>➕ ➖ ✖️ ➗<br>10 Random Questions</p>
+    <button id="playBtn">Play 🎮</button>
+  </div>
+
+  <div class="container hidden" id="quizScreen">
+    <h1>🧮 Question <span id="qNo"></span>/10</h1>
+    <div class="question" id="question"></div>
+    <input type="number" id="answer" placeholder="✍️ Your Answer" />
+    <button id="submitBtn">Submit ✅</button>
+    <div class="stars" id="stars"></div>
+  </div>
+
+  <div class="container hidden" id="resultScreen">
+    <h1>🏆 Quiz Completed 🎉</h1>
+    <p id="resultText"></p>
+    <p class="stars" id="finalStars"></p>
+    <button onclick="location.reload()">Play Again 🔄</button>
+  </div>
+
+  <script>
+    let currentQ = 0;
+    let score = 0;
+    let starCount = 0;
+    let correctAnswer = 0;
+
+    const startBtn = document.getElementById('startBtn');
+    const playBtn = document.getElementById('playBtn');
+    const submitBtn = document.getElementById('submitBtn');
+
+    startBtn.addEventListener('click', goToType);
+    playBtn.addEventListener('click', startQuiz);
+    submitBtn.addEventListener('click', submitAnswer);
+
+    function goToType() {
+      document.getElementById('startScreen').classList.add('hidden');
+      document.getElementById('typeScreen').classList.remove('hidden');
+    }
+
+    function startQuiz() {
+      document.getElementById('typeScreen').classList.add('hidden');
+      document.getElementById('quizScreen').classList.remove('hidden');
+      nextQuestion();
+    }
+
+    function nextQuestion() {
+      if (currentQ === 10) {
+        showResult();
+        return;
+      }
+      currentQ++;
+      document.getElementById('qNo').innerText = currentQ;
+      document.getElementById('answer').value = '';
+      generateQuestion();
+    }
+
+    function generateQuestion() {
+      let a = Math.floor(Math.random() * 12) + 1;
+      let b = Math.floor(Math.random() * 12) + 1;
+      let ops = ['add', 'sub', 'mul', 'div'];
+      let op = ops[Math.floor(Math.random() * ops.length)];
+      const questionEl = document.getElementById('question');
+
+      if (op === 'add') {
+        correctAnswer = a + b;
+        questionEl.innerText = `➕ ${a} + ${b}`;
+      } else if (op === 'sub') {
+        if (a < b) [a, b] = [b, a];
+        correctAnswer = a - b;
+        questionEl.innerText = `➖ ${a} - ${b}`;
+      } else if (op === 'mul') {
+        correctAnswer = a * b;
+        questionEl.innerText = `✖️ ${a} × ${b}`;
+      } else {
+        correctAnswer = a;
+        questionEl.innerText = `➗ ${a * b} ÷ ${b}`;
+      }
+    }
+
+    function submitAnswer() {
+      const ans = Number(document.getElementById('answer').value);
+      if (ans === correctAnswer) {
+        score++;
+        starCount++;
+        document.getElementById('stars').innerText = '⭐'.repeat(starCount);
+      }
+      nextQuestion();
+    }
+
+    function showResult() {
+      document.getElementById('quizScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.remove('hidden');
+      const name = document.getElementById('name').value || 'Student';
+      document.getElementById('resultText').innerHTML = `🎉 Well Done <b>${name}</b>!<br>Score: <b>${score}/10</b>`;
+      document.getElementById('finalStars').innerText = '⭐'.repeat(starCount);
+      alert(`🎓 Student: ${name}\n🏆 Score: ${score}/10\n⭐ Stars: ${starCount}`);
+    }
+  </script>
+</body>
+</html>
